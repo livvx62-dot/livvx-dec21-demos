@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FOLD</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f1e8;
+      --white: #fdfbf6;
+      --ink: #2b2923;
+      --line: #d4cbbd;
+      --clay: #2546a1;
+      --muted: #635e54;
+      font: 1rem/1.75 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      scroll-behavior: smooth;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: inherit; text-underline-offset: .31em; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+    button, input, select { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    .container { width: min(100% - clamp(2rem, 6vw, 7rem), 82rem); margin-inline: auto; }
+    .header { border-bottom: 1px solid var(--line); }
+    .headrow { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; padding-block: .9rem; align-items: center; justify-content: space-between; }
+    .wordmark { font: 900 clamp(1.5rem, 3vw, 2.1rem)/1 "Arial", sans-serif; letter-spacing: -.08em; text-decoration: none; }
+    .smallnav { display: flex; flex-wrap: wrap; gap: .6rem 1.45rem; font-size: .83rem; align-items: center; }
+    .smallnav a { text-decoration: none; }
+    .smallnav a:hover { color: var(--clay); text-decoration: underline; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+      gap: clamp(1rem, 4vw, 4rem);
+      align-items: center;
+      padding-block: clamp(1.5rem, 4vw, 3.6rem) clamp(2rem, 6vw, 5rem);
+    }
+    .eyebrow { color: var(--clay); font-size: .83rem; font-weight: 750; margin: 0 0 1.15rem; }
+    h1 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); font-weight: 600; line-height: 1.16; letter-spacing: -.075em; overflow-wrap: anywhere; }
+    .lead { color: var(--muted); margin: 1.5rem 0; max-width: 34em; }
+    .primary {
+      display: inline-flex; align-items: center; gap: 1rem; min-height: 2.95rem; max-width: 100%;
+      padding: .65rem 1.2rem; background: var(--ink); color: var(--white); font-weight: 700; text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .primary:hover { background: var(--clay); }
+    .primary::after { content: "↘"; }
+    .visual { min-width: 0; margin: 0; }
+    .visual-frame {
+      position: relative;
+      background: #c4af96;
+      padding: .65rem .65rem 0;
+      border: 1px solid var(--line);
+    }
+    .visual-frame img { width: 100%; height: clamp(18rem, 37vw, 33rem); object-fit: cover; }
+    .visual-frame::after { content: ""; display: block; height: 1.1rem; margin-top: .65rem; background: repeating-linear-gradient(90deg, transparent 0 23px, #ffffff9e 23px 24px); }
+    .section { padding-block: clamp(2.3rem, 5vw, 4.6rem); border-top: 1px solid var(--line); scroll-margin-top: 1.2rem; }
+    .section-title { margin: 0 0 1.25rem; font-size: clamp(1.7rem, 3vw, 2.65rem); line-height: 1.3; letter-spacing: -.045em; }
+    .chooser { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); border: 1px solid var(--line); }
+    .choice-list { padding: 1rem; background: var(--white); }
+    .choice { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.65rem; margin: .15rem 0; padding: .65rem .8rem; border: 1px solid transparent; border-bottom-color: var(--line); background: none; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+    .choice::after { content: "→"; flex: none; }
+    .choice[aria-pressed="true"] { border-color: var(--clay); color: var(--clay); background: #eef0f8; }
+    .choice:hover { background: #e7e9f4; }
+    .diagram-panel { min-width: 0; background: #ece4d6; min-height: 22rem; display: grid; grid-template-rows: minmax(10rem, 1fr) auto; }
+    .drawing {
+      display: grid;
+      min-height: 13rem;
+      place-items: center;
+      overflow: hidden;
+      background-image: linear-gradient(#dcd4c6 1px, transparent 1px), linear-gradient(90deg, #dcd4c6 1px, transparent 1px);
+      background-size: 1rem 1rem;
+      padding: 2rem;
+      isolation: isolate;
+      perspective: 500px;
+    }
+    .model { width: min(48%, 12rem); aspect-ratio: 1; position: relative; transform-origin: center; }
+    .face { position: absolute; display: block; border: 1px solid #766a54; box-shadow: inset 0 0 0 2px #faf2e6; }
+    .front { width: 70%; height: 85%; left: 8%; bottom: 0; background: #f8ebe0; z-index: 2; }
+    .side { width: 27%; height: 85%; left: 78%; bottom: 0; background: #b29a78; transform-origin: left bottom; transform: skewY(-32deg); }
+    .top { width: 70%; height: 22%; left: 8%; bottom: 85%; background: #e0c7a2; transform-origin: bottom left; transform: skewX(-55deg); }
+    .front::before { content: ""; position: absolute; inset: 17% 20%; border-block-start: 6px solid var(--clay); border-block-end: 1px solid #bca681; }
+    .diagram-panel[data-kind="sleeve"] .front { height: 51%; bottom: 22%; background: #3155b0; border-top: 3px solid var(--clay); border-bottom: 3px solid var(--clay); }
+    .diagram-panel[data-kind="sleeve"] .front::before { border-color: #f0e9dc; }
+    .diagram-panel[data-kind="sleeve"] .side { height: 51%; bottom: 22%; background: #213a81; }
+    .diagram-panel[data-kind="sleeve"] .top { bottom: 73%; height: 15%; background: #1a2450; box-shadow: inset 0 0 0 4px #3155b0; }
+    .diagram-panel[data-kind="card"] .front { width: 76%; height: 80%; left: 12%; bottom: 10%; transform: rotate(-12deg); box-shadow: 5px 6px 0 #bca681; }
+    .diagram-panel[data-kind="card"] .front::after { content: ""; position: absolute; width: 10%; aspect-ratio: 1; top: 5%; left: 45%; border: 1px solid #766a54; border-radius: 50%; background: #ece4d6; }
+    .diagram-panel[data-kind="card"] .side, .diagram-panel[data-kind="card"] .top { display: none; }
+    @keyframes shift { from { opacity: .3; transform: translateY(.4rem) rotate(-2deg); } to { opacity: 1; transform: none; } }
+    .model.enter { animation: shift .3s ease-out both; }
+    .detail { padding: .85rem 1.2rem 1.15rem; background: var(--white); border-top: 1px solid var(--line); }
+    .detail b { display: block; color: var(--clay); font-size: 1.05rem; margin-bottom: .35rem; }
+    .detail p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .spec-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-block: 1px solid var(--line); gap: 1px; background: var(--line); }
+    .spec-grid > div { min-width: 0; background: var(--white); padding: 1rem; }
+    .spec-grid dt { font-weight: 700; font-size: .95rem; }
+    .spec-grid dd { margin: .45rem 0 0; color: var(--muted); font-size: .83rem; }
+    .inputs { display: grid; gap: .45rem; margin-top: .8rem; }
+    .inputs label { display: grid; gap: .15rem; min-width: 0; font-weight: 700; color: var(--ink); }
+    .inputs input, .inputs select { display: block; width: 100%; min-width: 0; min-height: 2.6rem; padding: .3rem .45rem; background: #fff; border: 1px solid #918273; border-radius: 0; }
+    .dimensions { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .sections { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 1.4rem 0 0; }
+    .sections article { background: var(--paper); min-width: 0; padding: 1.2rem; overflow-wrap: anywhere; }
+    .sections small { color: var(--clay); font-weight: 700; }
+    .sections h3 { margin: .25rem 0 .6rem; line-height: 1.35; }
+    .sections p { margin: 0; font-size: .9rem; color: var(--muted); }
+    .footer { background: var(--ink); color: var(--white); padding: 2.2rem 0; }
+    .footerrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.4rem 3rem; }
+    .footer p { margin: 0; max-width: 42em; color: #ddd4c6; font-size: .84rem; }
+    .footer a { display: inline-block; max-width: 100%; border-bottom: 1px solid #ddd4c6; padding: .55rem 0; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+    .footer a:hover { color: #ffad93; }
+    .footer a:focus-visible { outline-color: #ffad93; }
+    @media (max-width: 48rem) {
+      .hero { grid-template-columns: minmax(0,1fr); gap: 1.5rem; align-items: stretch; }
+      h1 { font-size: clamp(2rem,8.3vw,3.6rem); letter-spacing: -.045em; }
+      .visual-frame img { height: auto; aspect-ratio: 4 / 3; }
+      .chooser { grid-template-columns: minmax(0,1fr); }
+      .choice-list { padding: .7rem; }
+      .diagram-panel { min-height: 17rem; }
+      .spec-grid { grid-template-columns: minmax(0,1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      .model.enter { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header"><div class="container headrow">
+    <a class="wordmark" href="#top" data-copy="brand">FOLD</a>
+    <nav class="smallnav" aria-label="ページ内メニュー"><a href="#types">パッケージの種類</a><a href="#spec">仕様の確認</a></nav>
+  </div></header>
+  <main class="container" id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow" data-copy="eyebrow">紙パッケージの企画</p>
+        <h1 data-copy="hero">紙パッケージ</h1>
+        <p class="lead" data-copy="lead"></p>
+        <a class="primary" href="#types" data-copy="primary">用途を見る</a>
+      </div>
+      <figure class="visual"><div class="visual-frame"><img src="fold.jpg" width="1600" height="1066" alt="茶色の紙の箱、青のスリーブ、白の台紙などのパッケージの見本"></div></figure>
+    </section>
+    <section class="section" id="types">
+      <h2 class="section-title">用途から選ぶ</h2>
+      <div class="chooser">
+        <div class="choice-list" aria-label="パッケージの種類">
+          <button class="choice" type="button" data-choice="0" aria-pressed="true">箱</button>
+          <button class="choice" type="button" data-choice="1" aria-pressed="false">スリーブ</button>
+          <button class="choice" type="button" data-choice="2" aria-pressed="false">台紙</button>
+        </div>
+        <div class="diagram-panel" data-kind="box">
+          <div class="drawing" aria-hidden="true"><div class="model"><i class="face top"></i><i class="face side"></i><i class="face front"></i></div></div>
+          <div class="detail" aria-live="polite"><b id="choice-label">箱</b><p id="choice-detail"></p></div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="spec">
+      <h2 class="section-title">相談前に確認する項目</h2>
+      <dl class="spec-grid">
+        <div><dt>寸法</dt><dd>商品寸法（mm）<div class="inputs dimensions">
+          <label>幅<input type="number" min="1" inputmode="numeric" placeholder="60"></label>
+          <label>高さ<input type="number" min="1" inputmode="numeric" placeholder="90"></label>
+          <label>奥行<input type="number" min="1" inputmode="numeric" placeholder="30"></label>
+        </div></dd></div>
+        <div><dt>個数</dt><dd><div class="inputs"><label>予定数量（個）<input type="number" min="1" inputmode="numeric" placeholder="100"></label></div></dd></div>
+        <div><dt>素材</dt><dd><div class="inputs"><label>紙の質感<select><option>未定</option><option>マット紙</option><option>光沢紙</option><option>クラフト紙</option></select></label></div></dd></div>
+      </dl>
+      <div class="sections" id="copy-sections"></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footerrow">
+    <p data-copy="footer">LIVVXによる架空ブランドの制作例です。</p>
+    <a href="https://coconala.com/services/3615397"><span data-copy="consultation">ホームページ制作の相談</span> ↗</a>
+  </div></footer>
+  <script>
+    const copy = {"brand": "FOLD", "eyebrow": "小規模メーカーの紙パッケージ企画", "hero": "商品に合う紙の形を選ぶ", "lead": "箱で包む、スリーブを巻く、台紙に留める。3つの形を、用途から見比べられます。", "primary": "用途から形を見る", "sections": [{"label": "用途", "title": "包み方から考える", "text": "中身を守りたいのか、売り場で見せたいのか。優先したいことを決めると、形を絞りやすくなります。"}, {"label": "相談前", "title": "寸法、個数、素材を整理", "text": "商品の縦、横、高さと重さ、作りたい個数、希望する紙の質感。未定の項目は、未定のままで構いません。"}, {"label": "入力欄", "title": "入力内容は送信されません", "text": "相談前の確認項目を、画面上で試せるデモです。入力しても送信はされず、見積りや受注も行いません。"}], "controls": [{"label": "箱", "detail": "商品全体を包み、持ち運びや贈り物に使う形"}, {"label": "スリーブ", "detail": "容器や内箱に巻き、商品名や種類を伝える形"}, {"label": "台紙", "detail": "小さな商品を留め、吊り下げて見せる形"}], "footer": "FOLDはLIVVXが自主制作した架空の法人向けLPです。掲載したパッケージは見本で、製造、見積り、問い合わせの受付は行っていません。", "consultation": "用途の違う商品やサービスを1ページで整理したい方は、見る人に比べてほしい点からご相談ください。"};
+    document.querySelectorAll('[data-copy]').forEach(element => {
+      const value = copy[element.dataset.copy];
+      if (typeof value === 'string' && value.trim()) element.textContent = value;
+    });
+    document.title = copy.brand + '｜制作例';
+    const sectionContainer = document.querySelector('#copy-sections');
+    for (const section of copy.sections) {
+      const article = document.createElement('article');
+      const label = document.createElement('small');
+      const title = document.createElement('h3');
+      const body = document.createElement('p');
+      label.textContent = section.label;
+      title.textContent = section.title;
+      body.textContent = section.text;
+      article.append(label, title, body);
+      sectionContainer.append(article);
+    }
+    const choices = [...document.querySelectorAll('[data-choice]')];
+    const diagram = document.querySelector('.diagram-panel');
+    const model = document.querySelector('.model');
+    function selectType(index) {
+      const item = copy.controls[index];
+      choices.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+      diagram.dataset.kind = ['box', 'sleeve', 'card'][index];
+      document.querySelector('#choice-label').textContent = item.label;
+      document.querySelector('#choice-detail').textContent = item.detail;
+      model.classList.remove('enter');
+      model.getBoundingClientRect();
+      model.classList.add('enter');
+    }
+    choices.forEach((button, index) => {
+      button.textContent = copy.controls[index].label;
+      button.addEventListener('click', () => selectType(index));
+    });
+    selectType(0);
+  </script>
+</body>
+</html>

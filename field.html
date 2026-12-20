@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FIELD</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111524; --deck: #1a2032; --ink: #edf2fd;
+      --muted: #b9c0d1; --line: #39425e; --lime: #c5ef75;
+      font: 1rem/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+      scroll-behavior: smooth;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    a { color: inherit; text-underline-offset: .22em; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .container { width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 83rem); margin: 0 auto; }
+    .header { border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; gap: .65rem 1.6rem; justify-content: space-between; align-items: center; padding-block: .9rem; }
+    .brand { color: var(--lime); text-decoration: none; font: 800 clamp(1.6rem,3vw,2.4rem)/1 Arial, sans-serif; letter-spacing: .105em; }
+    .eyebrow { font-size: .78rem; font-weight: 650; margin: 0; color: var(--muted); }
+    .hero { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); align-items: end; gap: 2rem; padding-block: 2.2rem 1.6rem; }
+    h1 { margin: 0; font-size: clamp(2.5rem,5.3vw,4.65rem); font-weight: 630; line-height: 1.15; letter-spacing: -.07em; overflow-wrap: anywhere; }
+    h1 .phrase { display:inline-block; white-space:nowrap; }
+    .lead { margin: 0 0 .6rem; color: var(--muted); max-width: 36em; }
+    .jump { display: inline-flex; gap: .65rem; font-weight: 700; padding-bottom: .2rem; text-decoration: none; color: var(--lime); border-bottom: 1px solid var(--lime); }
+
+    .experiment { border: 1px solid var(--line); margin-bottom: 3.3rem; scroll-margin-top: 1rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: stretch; }
+    .visual {
+      position: relative; min-width: 0; height: clamp(22rem,37vw,32rem); overflow: hidden; isolation: isolate;
+      background-color: #131726;
+      background-image: linear-gradient(0deg, #2b324540 1px, transparent 1px),linear-gradient(90deg,#2b324540 1px,transparent 1px);
+      background-size: 25px 25px;
+    }
+    .fallback-art {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(ellipse at 44% 60%, #698d2870, transparent 34%), radial-gradient(ellipse at 52% 44%, #6569d974, transparent 37%);
+    }
+    .fallback-art i { position: absolute; inset: 23% 4%; border: 1px dashed #aab0ff; border-radius: 45% 65%; transform: rotate(-18deg); }
+    .fallback-art i:nth-child(2) { inset: 27% 7%; border-color: #cae99d; transform: rotate(-6deg); }
+    .fallback-art i:nth-child(3) { inset: 34% 1%; border-color: #c2a8ff; transform: rotate(12deg); }
+    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .overlay {
+      position: absolute; inset: .8rem .9rem auto; display: flex; align-items: start; justify-content: space-between;
+      gap: .8rem; pointer-events: none; color: #cfd5e8; font: .78rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+    }
+    .overlay b { color: var(--lime); font-weight: 650; }
+    .axis { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; right: 1rem; bottom: 1.1rem; border: 1px solid #7280a2; border-radius: 50%; font-size: 1.4rem; color: var(--lime); pointer-events: none; }
+    .axis span { transform: rotate(var(--angle,0deg)); transform-origin: center; }
+    .visual::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 6px solid #7c85a60e; }
+    .controls { background: var(--deck); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1.35rem; padding: 1.4rem; min-width: 0; }
+    .control { display: grid; gap: .45rem; min-width: 0; }
+    .control + .control { border-top: 1px solid var(--line); padding-top: 1.2rem; }
+    .control label { display: flex; gap: .5rem; justify-content: space-between; flex-wrap: wrap; font-weight: 700; }
+    output { color: var(--lime); font: 700 .85rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .control p { color: var(--muted); font-size: .78rem; margin: 0; }
+    .control input[type="range"] { width: 100%; min-width: 0; accent-color: var(--lime); cursor: pointer; display: block; margin: .6rem 0; }
+    .range-labels { display: flex; justify-content: space-between; font: .76rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; color: var(--muted); }
+    .control-button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; border: 1px solid var(--lime); background: var(--lime); color: #111524; font-weight: 750; padding: .55rem .85rem; }
+    .control-button:hover { background: #f3ffda; }
+    .control-button[aria-pressed="true"] { background: transparent; color: var(--lime); }
+    .control-button .mark { font: 800 1rem/1 Arial,sans-serif; }
+    .form-tip { padding: 1rem; font-size: .9rem; color: var(--muted); }
+    .sections { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); margin-bottom: 2.6rem; }
+    .sections article { padding: 1.25rem; min-width: 0; background: var(--bg); overflow-wrap: anywhere; }
+    .sections small { color: var(--lime); font-weight: 650; }
+    .sections h2 { font-size: 1.1rem; line-height: 1.4; margin: .4rem 0; }
+    .sections p { color: var(--muted); font-size: .88rem; margin: 0; }
+    .footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2.1rem; }
+    .footer .bar { align-items: start; }
+    .footer p { color: var(--muted); max-width: 45ch; margin: 0; font-size: .82rem; }
+    .footer a { max-width: 40ch; color: var(--lime); display: inline-block; text-decoration: none; border-bottom: 1px solid var(--lime); font-weight: 650; font-size: .87rem; padding: .25rem 0; overflow-wrap: anywhere; }
+    .footer a:hover { color: var(--ink); border-color: var(--ink); }
+    @media (max-width: 58rem) {
+      .workspace { grid-template-columns: minmax(0,1fr); }
+      .controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-left: 0; border-top: 1px solid var(--line); }
+      .control + .control { border-top: 0; padding-top: 0; }
+      .control:last-child { grid-column: 1/-1; padding-top: .9rem; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 39rem) {
+      .hero { grid-template-columns: minmax(0,1fr); gap: 1rem; padding-top: 1.5rem; }
+      h1 { font-size: clamp(2rem,8.7vw,3.4rem); letter-spacing: -.045em; }
+      .visual { height: clamp(15rem,73vw,24rem); }
+      .controls { grid-template-columns: minmax(0,1fr); padding: 1rem; gap: 1rem; }
+      .control + .control { border-top: 1px solid var(--line); padding-top: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="header"><div class="container bar">
+    <a class="brand" href="#top" data-copy="brand">FIELD</a><p class="eyebrow" data-copy="eyebrow">Canvas表現実験</p>
+  </div></header>
+  <main class="container" id="top">
+    <section class="hero">
+      <h1 data-copy="hero">粒の動き</h1>
+      <div><p class="lead" data-copy="lead"></p><a class="jump" href="#experiment" data-copy="primary">動かす</a></div>
+    </section>
+    <section class="experiment" id="experiment" aria-label="粒子の流れを操作">
+      <div class="workspace">
+        <div class="visual">
+          <div class="fallback-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <canvas id="particles" aria-label="風向と密度に応じて動く粒子の流れ">粒子の流れの表現</canvas>
+          <div class="overlay" aria-hidden="true"><span>PARTICLES <b id="scene-density">520</b></span><span id="scene-state">STOP</span></div>
+          <span class="axis" aria-hidden="true"><span>→</span></span>
+        </div>
+        <div class="controls" id="controls" hidden>
+          <div class="control">
+            <label for="density"><span data-control-label="0">密度</span><output id="density-value" for="density">520粒</output></label>
+            <p data-control-detail="0" id="density-detail"></p>
+            <input type="range" min="160" max="1120" step="40" value="520" id="density" aria-describedby="density-detail">
+            <div class="range-labels" aria-hidden="true"><span>160</span><span>1120</span></div>
+          </div>
+          <div class="control">
+            <label for="direction"><span data-control-label="1">風向</span><output id="direction-value" for="direction">0°</output></label>
+            <p data-control-detail="1" id="direction-detail"></p>
+            <input type="range" min="0" max="359" step="1" value="0" id="direction" aria-describedby="direction-detail">
+            <div class="range-labels" aria-hidden="true"><span>0° →</span><span>180° ←</span><span>359°</span></div>
+          </div>
+          <div class="control">
+            <p data-control-label="2"></p>
+            <button type="button" class="control-button" id="motion-button" aria-pressed="false"><span id="motion-label">停止</span><span class="mark" id="motion-mark" aria-hidden="true">Ⅱ</span></button>
+            <p data-control-detail="2"></p>
+          </div>
+        </div>
+        <p id="fallback-message" class="form-tip" hidden>描画機能を使えない環境では静止したイメージを表示します。</p>
+        <noscript><p class="form-tip">粒子の動きを試すにはJavaScriptが必要です。</p></noscript>
+      </div>
+    </section>
+    <section class="sections" id="copy-sections" aria-label="表現実験について"></section>
+  </main>
+  <footer class="footer"><div class="container bar">
+    <p data-copy="footer">LIVVXの自主制作による表現実験です。</p>
+    <a href="https://coconala.com/services/3130552"><span data-copy="consultation">コーディングの相談</span></a>
+  </div></footer>
+  <script>
+    const copy = {"brand": "FIELD", "eyebrow": "Canvasの表現実験", "hero": "粒の流れを、動かして見る", "lead": "小さな図形が、風に沿って画面を流れます。密度と向きを変え、好きなところで止められます。", "primary": "流れを動かす", "sections": [{"label": "動き", "title": "密度と風向を変える", "text": "粒を減らすと一つずつの軌跡が、増やすと全体の流れが見えてきます。風向を変えると、進む向きも変わります。"}, {"label": "操作", "title": "キーボードでも使えます", "text": "Tabキーで項目を移動し、矢印キーで値を変えられます。動きを減らす設定の端末では、停止した状態で始まります。"}, {"label": "データ", "title": "送信も保存もしません", "text": "描画はブラウザの中だけで行います。変更した値は外部に送らず、ページを開き直すと最初の状態に戻ります。"}], "controls": [{"label": "密度", "detail": "画面に表示する粒の数を増減"}, {"label": "風向", "detail": "粒が流れる向きを角度で変更"}, {"label": "停止 / 再開", "detail": "今の形で止め、同じ場所から再開"}], "footer": "FIELDはLIVVXが自主制作した表現実験です。粒の動きは見た目のための演出で、実際の風や気象データは使っていません。", "consultation": "サイトに動きのある表現を取り入れたい方は、見せたい場面と、動きを抑えたい場面を合わせてご相談ください。"};
+    document.querySelectorAll('[data-copy]').forEach(element => {
+      const value = copy[element.dataset.copy];
+      if (typeof value === 'string' && value.trim()) element.textContent = value;
+    });
+    document.title = copy.brand + '｜表現実験';
+    const headline=document.querySelector('[data-copy="hero"]');
+    const phrases=copy.hero.replace(/、/g,'、\u0000').split('\u0000').filter(Boolean);
+    headline.replaceChildren(...phrases.map(text=>{const span=document.createElement('span');span.className='phrase';span.textContent=text;return span}));
+    document.querySelectorAll('[data-control-label]').forEach(element => {
+      element.textContent = copy.controls[Number(element.dataset.controlLabel)].label;
+    });
+    document.querySelectorAll('[data-control-detail]').forEach((element, index) => {
+      element.textContent = copy.controls[index].detail;
+    });
+    const sectionContainer = document.querySelector('#copy-sections');
+    for (const section of copy.sections) {
+      const article = document.createElement('article');
+      const label = document.createElement('small');
+      const title = document.createElement('h2');
+      const body = document.createElement('p');
+      label.textContent = section.label;
+      title.textContent = section.title;
+      body.textContent = section.text;
+      article.append(label, title, body);
+      sectionContainer.append(article);
+    }
+    const canvas = document.querySelector('#particles');
+    const context = canvas.getContext('2d');
+    if (!context) {
+      canvas.hidden = true;
+      document.querySelector('#fallback-message').hidden = false;
+    } else {
+      document.querySelector('.fallback-art').hidden = true;
+      document.querySelector('#controls').hidden = false;
+      const density = document.querySelector('#density');
+      const direction = document.querySelector('#direction');
+      const button = document.querySelector('#motion-button');
+      const reduction = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let playing = !reduction.matches;
+      let frame = 0;
+      let last = 0;
+      let elapsed = 0;
+      let width = 0;
+      let height = 0;
+      const particles = Array.from({length: Number(density.max)}, () => ({
+        origin: Math.random(),
+        lane: Math.pow(Math.random(), 1.45) * (Math.random() > .5 ? 1 : -1),
+        offset: Math.random() * Math.PI * 2,
+        speed: .08 + Math.random() * .12,
+        size: .9 + Math.random() * 2.2,
+        tone: Math.random()
+      }));
+      function draw() {
+        if (!width || !height) return;
+        context.fillStyle = '#131726';
+        context.fillRect(0, 0, width, height);
+        const glow = context.createRadialGradient(width * .5, height * .55, 0, width * .5, height * .55, Math.max(width, height) * .52);
+        glow.addColorStop(0, '#302951');
+        glow.addColorStop(.55, '#211f37');
+        glow.addColorStop(1, '#131726');
+        context.fillStyle = glow;
+        context.fillRect(0, 0, width, height);
+        context.strokeStyle = '#252d43';
+        context.lineWidth = .45;
+        context.beginPath();
+        for (let x = 0; x < width; x += 32) { context.moveTo(x, 0); context.lineTo(x, height); }
+        for (let y = 0; y < height; y += 32) { context.moveTo(0, y); context.lineTo(width, y); }
+        context.stroke();
+        const angle = Number(direction.value) * Math.PI / 180;
+        const span = Math.hypot(width, height) * 1.05;
+        const depth = Math.min(width, height) * .32;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        for (let index = 0; index < Number(density.value); index++) {
+          const particle = particles[index];
+          const progress = (particle.origin + elapsed * particle.speed) % 1;
+          const pathX = (progress - .5) * span;
+          const taper = .48 + .52 * Math.abs(Math.sin(progress * Math.PI));
+          const wave = Math.sin(progress * 9.6 + elapsed * .85) * depth * .37;
+          const pathY = wave + depth * particle.lane * taper + Math.sin(particle.offset + elapsed + progress * 11) * depth * .07;
+          const x = width / 2 + pathX * cos - pathY * sin;
+          const y = height / 2 + pathX * sin + pathY * cos;
+          if (x < -5 || y < -5 || x > width + 5 || y > height + 5) continue;
+          context.fillStyle = particle.tone < .34 ? '#e6fbb7' : particle.tone < .64 ? '#b6a6ff' : '#6f9cf2';
+          context.globalAlpha = .62 + .36 * (1 - Math.abs(particle.lane));
+          if (index % 17 === 0) {
+            context.beginPath();
+            context.arc(x, y, particle.size + 1.4, 0, Math.PI * 2);
+            context.strokeStyle = context.fillStyle;
+            context.lineWidth = .75;
+            context.stroke();
+          } else {
+            context.fillRect(x, y, particle.size, particle.size);
+          }
+        }
+        context.globalAlpha = 1;
+      }
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+      function tick(now) {
+        frame = 0;
+        if (!playing || document.hidden) return;
+        if (last) elapsed += Math.min(.05, (now - last) / 1000);
+        last = now;
+        draw();
+        frame = requestAnimationFrame(tick);
+      }
+      function ensureFrame() {
+        if (playing && !document.hidden && !frame) {
+          last = 0;
+          frame = requestAnimationFrame(tick);
+        }
+      }
+      function updateMotion() {
+        button.setAttribute('aria-pressed', String(!playing));
+        document.querySelector('#motion-label').textContent = playing ? '停止する' : '再開する';
+        document.querySelector('#motion-mark').textContent = playing ? 'Ⅱ' : '▶';
+        document.querySelector('#scene-state').textContent = playing ? 'PLAY' : 'STOP';
+        document.querySelector('#experiment').dataset.running = String(playing);
+        if (!playing && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        ensureFrame();
+      }
+      function updateValues() {
+        document.querySelector('#density-value').textContent = density.value + '粒';
+        document.querySelector('#scene-density').textContent = density.value;
+        document.querySelector('#direction-value').textContent = direction.value + '°';
+        document.querySelector('.axis').style.setProperty('--angle', direction.value + 'deg');
+        draw();
+      }
+      density.addEventListener('input', updateValues);
+      direction.addEventListener('input', updateValues);
+      button.addEventListener('click', () => { playing = !playing; updateMotion(); });
+      reduction.addEventListener('change', event => {
+        if (event.matches) { playing = false; updateMotion(); }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        ensureFrame();
+      });
+      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+      else window.addEventListener('resize', resize);
+      resize();
+      updateValues();
+      updateMotion();
+    }
+  </script>
+</body>
+</html>
